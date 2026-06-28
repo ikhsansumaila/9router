@@ -1,0 +1,7 @@
+tailscale-state/
+data/
+backups/
+
+.env
+*.logcodex
+codex
