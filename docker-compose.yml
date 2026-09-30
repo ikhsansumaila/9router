@@ -1,20 +1,4 @@
 services:
-  # sudah tidak expose pakai ini, langsung domain
-  # tailscale:
-  #   image: tailscale/tailscale:latest
-  #   container_name: tailscale-9router
-  #   hostname: vps-9router-dashboard  # Nama yang akan muncul di dashboard Tailscale Anda
-  #   environment:
-  #     - TS_AUTHKEY=tskey-auth-kZVCgc45d811CNTRL-7UYY1jGNKmjLVYaM9piukj1AV5jpggaP
-  #     - TS_STATE_DIR=/var/lib/tailscale
-  #   volumes:
-  #     - ./tailscale-state:/var/lib/tailscale
-  #     - /dev/net/tun:/dev/net/tun
-  #   cap_add:
-  #     - net_admin
-  #     - net_raw
-  #   restart: unless-stopped
-  #   network_mode: host
   9router:
     # image: decolua/9router:latest
     build: .
@@ -32,41 +16,11 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-    # depends_on:
-    #   - tailscale
-    #   - codex-installer
-  # hanya run pertama kali saja
-  # codex-installer:
-  #   image: alpine:latest  # Base kosongan super ringan
-  #   container_name: codex-installer
-  #   volumes:
-  #     # - 9router-data:/shared-dir
-  #     # Installer langsung menaruh file ke folder data lokal VPS Anda
-  #     - ./data:/vps-data
-  #   # Script murni untuk install curl, download tar.gz resmi, ekstrak biner 'codex', lalu pindahkan ke volume bersama
-  #   command: >
-  #     sh -c "apk add --no-cache curl tar &&
-  #            mkdir -p /vps-data/bin &&
-  #            if [ ! -f /vps-data/bin/codex ]; then
-  #              echo 'Mengunduh Codex CLI ke folder lokal VPS...' &&
-  #              curl -L -o /tmp/codex.tar.gz https://github.com/codex-storage/nim-codex/releases/download/v0.1.0/codex-v0.1.0-linux-amd64.tar.gz &&
-  #              echo 'Mengekstrak Codex CLI...' &&
-  #              tar -xzf /tmp/codex.tar.gz -C /vps-data/bin/ &&
-  #              echo 'Mengubah nama file biner agar sesuai...' &&
-  #              mv /vps-data/bin/codex-v0.1.0-linux-amd64 /vps-data/bin/codex &&
-  #              chmod 755 /vps-data/bin/codex &&
-  #              echo 'Codex CLI sukses dipasang di ./data/bin/codex!';
-  #            else
-  #              echo 'Codex CLI sudah ada di folder lokal.';
-  #            fi"
-  #     # sh -c "apk add --no-cache curl tar &&
-  #     #        echo 'Mengunduh Codex CLI...' &&
-  #     #        curl -L -o /tmp/codex.tar.gz https://github.com/codex-storage/nim-codex/releases/download/v0.1.0/codex-v0.1.0-linux-amd64.tar.gz &&
-  #     #        echo 'Mengekstrak Codex CLI...' &&
-  #     #        tar -xzf /tmp/codex.tar.gz -C /shared-dir/ &&
-  #     #        echo 'Mengubah nama file biner agar sesuai...' &&
-  #     #        mv /shared-dir/codex-v0.1.0-linux-amd64 /shared-dir/codex &&
-  #     #        chmod +x /shared-dir/codex &&
-  #     #        echo 'Codex CLI sukses dipasang di volume bersama!'"
+    networks:
+      - nginx-proxy-manager-network
+
 volumes:
   9router-data:
+networks:
+  nginx-proxy-manager-network:
+      external: true

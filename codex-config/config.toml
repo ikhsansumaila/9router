@@ -1,11 +1,11 @@
 # 9Router Configuration for Codex CLI
-model = ""
+model = "mihan-high-providers"
 model_provider = "9router"
 
 [model_providers.9router]
 name = "9Router"
-base_url = "http://9router.mihankids.my.id/v1"
+base_url = "https://9router.mihankids.my.id/v1"
 wire_api = "responses"
 
 [agents.subagent]
-model = ""
+model = "mihan-free-providers"
